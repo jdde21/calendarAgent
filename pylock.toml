@@ -120,9 +120,19 @@ version = "3.20"
 wheels = [{ url = "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl", upload-time = 2026-09-17T14:11:03Z, size = 69583, hashes = { sha256 = "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c" } }]
 
 [[packages]]
+name = "jiter"
+version = "0.19.0"
+wheels = [{ url = "https://files.pythonhosted.org/packages/ce/aa/14e436a6a0fa643a66867f32e68e9683e5ccfaa8ff6df13781611dc62783/jiter-0.19.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", upload-time = 2026-11-06T15:02:21Z, size = 111991, hashes = { sha256 = "707b8194222a343c4a5e1574df95f5ade03e3f1cbdba77d8c89c6af0f40d92cd" } }]
+
+[[packages]]
 name = "oauthlib"
 version = "4.0.1"
 wheels = [{ url = "https://files.pythonhosted.org/packages/df/ef/3b8adde1b32a6f540758bff734d3442c621734c83708e5f02b0ba2f43b84/oauthlib-4.0.1-py3-none-any.whl", upload-time = 2026-10-31T09:52:56Z, size = 161934, hashes = { sha256 = "498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61" } }]
+
+[[packages]]
+name = "openai"
+version = "3.63.0"
+wheels = [{ url = "https://files.pythonhosted.org/packages/7b/b7/ef0bc74ed9d6d0c79a0b50bb36963a184a4631385eb1354c01630251b534/openai-3.63.0-py3-none-any.whl", upload-time = 2026-12-03T05:41:32Z, size = 2483418, hashes = { sha256 = "51dbe5be02a11eb18b8ac35f2e89bdfbed42b40516f371648197bf7c4e721625" } }]
 
 [[packages]]
 name = "opentelemetry-api"
