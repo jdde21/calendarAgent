@@ -51,7 +51,6 @@ async def chatbot(prompt):
         {"role": "user", "content": prompt},
     ]
     while True:
-        print("yow")
         response = await client.chat.completions.create(
             model="gemini-3.1-flash-lite",
             messages=messages,
