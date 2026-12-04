@@ -4,6 +4,7 @@ import base64
 from js import fetch, Object
 from pyodide.ffi import to_js
 
+
 async def get_access_token(token_info: dict) -> str:
     resp = await fetch(
         token_info.get("token_uri", "https://oauth2.googleapis.com/token"),

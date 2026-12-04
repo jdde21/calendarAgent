@@ -70,7 +70,7 @@ async def chatbot(prompt):
         for tc in msg.tool_calls:
             name = tc.function.name
             if name == "classroom":
-                result = classroom()
+                result = await classroom()
             else:
                 result = f"Unknown tool: {tc.function.name}"
             # elif name == "search_contacts":
