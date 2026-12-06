@@ -5,22 +5,19 @@ from urllib.parse import urlencode
 
 BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 
+
 async def email() -> dict | None:
     token_info = json.loads(env.TOKEN_JSON)
     access_token = await get_access_token(token_info)
 
-    # 1. Newest message ID in the inbox
     params = urlencode({"labelIds": "INBOX", "maxResults": 1})
     listing = await gcall(f"{BASE}/messages?{params}", access_token)
     messages = listing.get("messages", [])
-    print(listing)
+
     if not messages:
         return None
 
-    # 2. Fetch the full message
-    msg = await gcall(
-        f"{BASE}/messages/{messages[0]['id']}?format=full", access_token
-    )
+    msg = await gcall(f"{BASE}/messages/{messages[0]['id']}?format=full", access_token)
 
     headers = {h["name"]: h["value"] for h in msg["payload"]["headers"]}
 
@@ -31,3 +28,36 @@ async def email() -> dict | None:
         "snippet": msg.get("snippet"),
         "body": _extract_body(msg["payload"]),
     }
+
+
+import base64
+from email.message import EmailMessage
+
+
+async def send_email(
+    to: str,
+    subject: str,
+    body: str,
+    thread_id: str | None = None,
+    in_reply_to: str | None = None,
+) -> dict:
+    token_info = json.loads(env.TOKEN_JSON)
+    access_token = await get_access_token(token_info)
+
+    msg = EmailMessage()
+    msg["To"] = to
+    msg["Subject"] = subject
+    if in_reply_to:
+        msg["In-Reply-To"] = in_reply_to
+        msg["References"] = in_reply_to
+    msg.set_content(body)
+
+    raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+    payload = {"raw": raw}
+    if thread_id:
+        payload["threadId"] = thread_id
+
+    sent = await gcall(
+        f"{BASE}/messages/send", access_token, method="POST", body=payload
+    )
+    return {"id": sent.get("id"), "threadId": sent.get("threadId")}

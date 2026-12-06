@@ -5,6 +5,7 @@ from google.genai import types
 from dotenv import load_dotenv
 from calendar_tool import calendar
 from classroom_tool import classroom
+from email_tool import send_email
 from workers import env
 import json
 
@@ -14,8 +15,7 @@ _client = None
 def get_client(api_key: str):
     global _client
     if _client is None:
-        from openai import AsyncOpenAI  # imported at request time, not startup
-
+        from openai import AsyncOpenAI  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
         _client = AsyncOpenAI(
             api_key=api_key,
             base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
@@ -41,6 +41,22 @@ tools = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_email",
+            "description": """sends an email containing a subject and a body to a recipient""",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "to": {"type": "string", "description": "the recipient of the email"},
+                    "subject": {"type": "string", "description": "the subject of the email"},
+                    "body": {"type": "string", "description": "the content of the email"}
+                },
+                "required": ["to", "subject", "body"]
+            },
+        },
+    },
 ]
 
 
@@ -55,21 +71,20 @@ async def chatbot(prompt):
             model="gemini-3.1-flash-lite",
             messages=messages,
             tools=tools,
-            # config=types.GenerateContentConfig(
-            #     tools=[calendar, classroom],
-            #     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-            # )
         )
-        # tools = {"calendar": calendar, "classroom": classroom}
         msg = response.choices[0].message
         messages.append(msg)
         if not msg.tool_calls:
             return msg.content
 
         for tc in msg.tool_calls:
+            args = json.loads(tc.function.arguments)
             name = tc.function.name
+            print(name)
             if name == "classroom":
                 result = await classroom()
+            elif name == "send_email":
+                result = await send_email(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
             # elif name == "search_contacts":
