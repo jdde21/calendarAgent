@@ -33,31 +33,48 @@ async def email() -> dict | None:
 import base64
 from email.message import EmailMessage
 
+# async def send_email(
+#     to: str,
+#     subject: str,
+#     body: str,
+#     thread_id: str | None = None,
+#     in_reply_to: str | None = None,
+# ) -> dict:
+#     token_info = json.loads(env.TOKEN_JSON)
+#     access_token = await get_access_token(token_info)
 
-async def send_email(
-    to: str,
-    subject: str,
-    body: str,
-    thread_id: str | None = None,
-    in_reply_to: str | None = None,
-) -> dict:
-    token_info = json.loads(env.TOKEN_JSON)
-    access_token = await get_access_token(token_info)
+#     msg = EmailMessage()
+#     msg["To"] = to
+#     msg["Subject"] = subject
+#     if in_reply_to:
+#         msg["In-Reply-To"] = in_reply_to
+#         msg["References"] = in_reply_to
+#     msg.set_content(body)
 
-    msg = EmailMessage()
-    msg["To"] = to
-    msg["Subject"] = subject
-    if in_reply_to:
-        msg["In-Reply-To"] = in_reply_to
-        msg["References"] = in_reply_to
-    msg.set_content(body)
+#     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+#     payload = {"raw": raw}
+#     if thread_id:
+#         payload["threadId"] = thread_id
 
-    raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
-    payload = {"raw": raw}
-    if thread_id:
-        payload["threadId"] = thread_id
+#     sent = await gcall(
+#         f"{BASE}/messages/send", access_token, method="POST", body=payload
+#     )
+#     return {"id": sent.get("id"), "threadId": sent.get("threadId")}
 
-    sent = await gcall(
-        f"{BASE}/messages/send", access_token, method="POST", body=payload
+import uuid, json
+
+
+async def send_email(to: str, subject: str, body: str) -> dict:
+    draft_id = uuid.uuid4().hex[:12]
+    await env.DRAFTS.put(
+        draft_id,
+        json.dumps({"to": to, "subject": subject, "body": body}),
+        expirationTtl=600,
     )
-    return {"id": sent.get("id"), "threadId": sent.get("threadId")}
+
+    return {
+        "type": "confirmation_required",
+        "action": "send_email",
+        "draft_id": draft_id,
+        "draft": {"to": to, "subject": subject, "body": body},
+    }

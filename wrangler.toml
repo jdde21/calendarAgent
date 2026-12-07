@@ -2,3 +2,7 @@ name = "my-ai-workflow"
 main = "src/worker.py"
 compatibility_date = "2026-11-10"
 compatibility_flags = ["python_workers"]
+
+[[kv_namespaces]]
+binding = "DRAFTS"
+id = "89655e22d8cb4a70acf64d6e9f3b643c"

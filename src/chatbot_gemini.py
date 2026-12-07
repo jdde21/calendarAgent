@@ -15,7 +15,10 @@ _client = None
 def get_client(api_key: str):
     global _client
     if _client is None:
-        from openai import AsyncOpenAI  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
+        from openai import (
+            AsyncOpenAI,
+        )  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
+
         _client = AsyncOpenAI(
             api_key=api_key,
             base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
@@ -49,19 +52,34 @@ tools = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "to": {"type": "string", "description": "the recipient of the email"},
-                    "subject": {"type": "string", "description": "the subject of the email"},
-                    "body": {"type": "string", "description": "the content of the email"}
+                    "to": {
+                        "type": "string",
+                        "description": "the recipient of the email",
+                    },
+                    "subject": {
+                        "type": "string",
+                        "description": "the subject of the email",
+                    },
+                    "body": {
+                        "type": "string",
+                        "description": "the content of the email",
+                    },
                 },
-                "required": ["to", "subject", "body"]
+                "required": ["to", "subject", "body"],
             },
         },
     },
 ]
 
+from dataclasses import dataclass, field
+@dataclass
+class BotReply:
+    text: str
+    confirmations: list[dict] = field(default_factory=list)
 
 async def chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
+    confirmations = []
     messages = [
         {"role": "system", "content": "You are a helpful personal assistant."},
         {"role": "user", "content": prompt},
@@ -75,22 +93,29 @@ async def chatbot(prompt):
         msg = response.choices[0].message
         messages.append(msg)
         if not msg.tool_calls:
-            return msg.content
+            return BotReply(text=msg.content, confirmations=confirmations)
 
         for tc in msg.tool_calls:
             args = json.loads(tc.function.arguments)
             name = tc.function.name
-            print(name)
             if name == "classroom":
                 result = await classroom()
             elif name == "send_email":
                 result = await send_email(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
-            # elif name == "search_contacts":
-            #     result = search_contacts(**args)
+            
+            if isinstance(result, dict) and result.get("type") == "confirmation_required":
+                confirmations.append(result)
+                llm_result = {
+                    "status": "awaiting_user_confirmation",
+                    "note": "The user has been shown a confirmation prompt. "
+                            "Do not say the email was sent. Tell them to approve or cancel it.",
+                }
+            else:
+                llm_result = result
             messages.append(
-                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)}
+                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(llm_result)}
             )
 
     # response = await chat.send_message(prompt)

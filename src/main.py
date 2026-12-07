@@ -8,6 +8,8 @@ from workers import env
 from classroom_tool import classroom
 from calendar_tool import calendar
 from email_tool import email
+from utils import gcall, get_access_token
+import json
 
 load_dotenv()
 
@@ -17,8 +19,6 @@ TELEGRAM_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
     
 app = FastAPI()
 http_client = httpx.AsyncClient()
-
-
     
 async def send_telegram_message(chat_id: int, text: str):
     url = f"{TELEGRAM_API_URL}/sendMessage"
@@ -32,24 +32,112 @@ async def send_telegram_message(chat_id: int, text: str):
         print("message is: ", text)
         response = await client.post(url, json=payload)
         return response.json()
+  
+async def actually_send(draft: dict) -> dict:
+    import base64
+    from email.message import EmailMessage 
+    token_info = json.loads(env.TOKEN_JSON)
+    access_token = await get_access_token(token_info)
+
+    msg = EmailMessage()
+    msg["To"] = draft["to"]
+    msg["Subject"] = draft["subject"]
+    msg.set_content(draft["body"])
+
+    gmail_raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+
+    return await gcall(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        access_token,
+        method="POST",
+        body={"raw": gmail_raw},
+    )
     
 async def handle_update(update: dict):
-    user_text = update["message"]["text"]
-    chat_id = update["message"]["chat"]["id"]
-    try:
-        response = await chatbot(user_text)
-    except Exception:
-        response = "Something went wrong, please try again."
-    sent = await send_telegram_message(chat_id, response)
-    print(f"Chat ID from message: {chat_id}")
-    print(f"Message: {sent}")
+
+    cb = update.get("callback_query")
+    if cb:
+        action, draft_id = cb["data"].split(":", 1)
+        chat_id = cb["message"]["chat"]["id"]
+        raw = await env.DRAFTS.get(draft_id)
+
+        if not raw:
+            reply = "That draft expired."
+        elif action == "send":
+            res = await actually_send(json.loads(raw))
+            print(res)
+            reply = "Sent ✅"
+        else:
+            reply = "Cancelled."
+        await env.DRAFTS.delete(draft_id)
+
+        # stop the button's loading spinner
+        await http_client.post(
+            f"{TELEGRAM_API_URL}/answerCallbackQuery",
+            json={"callback_query_id": cb["id"]},
+        )
+        
+        await send_telegram_message(chat_id, reply)
+    else:
+        user_text = update["message"]["text"]
+        chat_id = update["message"]["chat"]["id"]
+        try:
+            response = await chatbot(user_text)
+        except Exception as e:
+            print(f"chatbot failed: {type(e).__name__}: {e}")
+            response = "Something went wrong, please try again."
+    
+        if response.text:
+            await send_telegram_message(chat_id, response.text)
+
+        for c in response.confirmations:
+            await ask_confirmation(chat_id, c["draft_id"], c["draft"])
+
+    # print(f"Chat ID from message: {chat_id}")
+    # print(f"Message: {sent}")
+
+async def ask_confirmation(chat_id: int, draft_id: str, draft: dict):
+    text = f"Send this email?\n\nTo: {draft['to']}\nSubject: {draft['subject']}\n\n{draft['body']}"
+    await http_client.post(
+        f"{TELEGRAM_API_URL}/sendMessage",
+        json={
+            "chat_id": chat_id,
+            "text": text,
+            "reply_markup": {"inline_keyboard": [[
+                {"text": "✅ Send", "callback_data": f"send:{draft_id}"},
+                {"text": "❌ Cancel", "callback_data": f"cancel:{draft_id}"},
+            ]]},
+        },
+    )
     
 @app.post("/webhook")
 async def telegram_webhook(request: Request, background: BackgroundTasks):
-    update = await request.json()
-    
-    if "message" in update:
-       background.add_task(handle_update, update)
+
+    cb = update.get("callback_query")
+    if cb:
+        action, draft_id = cb["data"].split(":", 1)
+        chat_id = cb["message"]["chat"]["id"]
+        raw = await env.DRAFTS.get(draft_id)
+
+        if not raw:
+            reply = "That draft expired."
+        elif action == "send":
+            token_info = json.loads(env.TOKEN_JSON)
+            access_token = await get_access_token(token_info)
+            await gcall(f"https://gmail.googleapis.com/gmail/v1/users/me/messages/send", access_token, method="POST", body=json.loads(raw))
+            reply = "Sent ✅"
+        else:
+            reply = "Cancelled."
+        await env.DRAFTS.delete(draft_id)
+
+        # stop the button's loading spinner
+        await http_client.post(
+            f"{TELEGRAM_API_URL}/answerCallbackQuery",
+            json={"callback_query_id": cb["id"]},
+        )
+        
+        await send_telegram_message(chat_id, reply)
+        
         
     return {"status": "ok"}
 
