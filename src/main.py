@@ -5,9 +5,6 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request, HTTPException, Header, status, BackgroundTasks
 from chatbot_gemini import chatbot
 from workers import env
-from classroom_tool import classroom
-from calendar_tool import calendar
-from email_tool import email
 from shared.utils import gcall, get_access_token
 import json
 

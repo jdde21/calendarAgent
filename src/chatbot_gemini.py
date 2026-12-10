@@ -1,14 +1,10 @@
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
-from calendar_tool import calendar
-from classroom_tool import classroom
-from email_tool import send_email
 from workers import env
-from utils import get_client
+from shared.utils import get_client
+from personalAgent.main import personal_chatbot
 import json
-
-
 
 GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
 
@@ -16,54 +12,40 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "classroom",
-            "description": """Gets the tasks that are not yet done for each course. It returns
-                            a dict containing the course title as a key and a list containing strings 
-                            describing the course work as well as the deadline""",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "send_email",
-            "description": """sends an email containing a subject and a body to a recipient""",
+            "name": "personal_chatbot",
+            "description": """This is a chatbot that handles personal tasks such as e-mailing, checking to-dos in google classroom, and knowing what's on the calendar""",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "to": {
+                    "task": {
                         "type": "string",
-                        "description": "the recipient of the email",
-                    },
-                    "subject": {
-                        "type": "string",
-                        "description": "the subject of the email",
-                    },
-                    "body": {
-                        "type": "string",
-                        "description": "the content of the email",
-                    },
+                        "description": """The specific task within the prompt that is appropriate for personal_chatbot. 
+                                        This includes anything that has to do with sending an email, 
+                                        checking to-dos, and knowing what's on the calendar""",
+                    }
                 },
-                "required": ["to", "subject", "body"],
             },
         },
     },
 ]
 
 from dataclasses import dataclass, field
+
+
 @dataclass
 class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
 
+
 async def chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
     confirmations = []
     messages = [
-        {"role": "system", "content": "You are an orchestrator agent. You delegate tasks to subagents."},
+        {
+            "role": "system",
+            "content": "You are an orchestrator agent. You delegate tasks to subagents.",
+        },
         {"role": "user", "content": prompt},
     ]
     while True:
@@ -80,24 +62,21 @@ async def chatbot(prompt):
         for tc in msg.tool_calls:
             args = json.loads(tc.function.arguments)
             name = tc.function.name
-            if name == "classroom":
-                result = await classroom()
-            elif name == "send_email":
-                result = await send_email(**args)
+            print(name)
+            if name == "personal_chatbot":
+                result = await personal_chatbot(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
-            
-            if isinstance(result, dict) and result.get("type") == "confirmation_required":
-                confirmations.append(result)
-                llm_result = {
-                    "status": "awaiting_user_confirmation",
-                    "note": "The user has been shown a confirmation prompt. "
-                            "Do not say the email was sent. Tell them to approve or cancel it.",
-                }
-            else:
-                llm_result = result
+
+            if result.confirmations:
+                confirmations = result.confirmations
+                
             messages.append(
-                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(llm_result)}
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(result.text),
+                }
             )
 
     # response = await chat.send_message(prompt)

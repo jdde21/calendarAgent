@@ -1,9 +1,6 @@
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
-from calendar_tool import calendar
-from classroom_tool import classroom
-from email_tool import send_email
+from personalAgent.calendar_tool import calendar
+from personalAgent.classroom_tool import classroom
+from personalAgent.email_tool import send_email
 from workers import env
 from shared.utils import get_client
 import json
@@ -51,7 +48,13 @@ tools = [
     },
 ]
 
-async def chatbot(prompt):
+from dataclasses import dataclass, field
+@dataclass
+class BotReply:
+    text: str
+    confirmations: list[dict] = field(default_factory=list)
+    
+async def personal_chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
     confirmations = []
     messages = [
@@ -72,12 +75,14 @@ async def chatbot(prompt):
         for tc in msg.tool_calls:
             args = json.loads(tc.function.arguments)
             name = tc.function.name
+            print("in personal chatbot ", name)
             if name == "classroom":
                 result = await classroom()
             elif name == "send_email":
                 result = await send_email(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
+            
             
             if isinstance(result, dict) and result.get("type") == "confirmation_required":
                 confirmations.append(result)
