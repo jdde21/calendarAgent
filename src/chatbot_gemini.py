@@ -1,5 +1,3 @@
-import os.path
-import inspect
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
@@ -7,25 +5,9 @@ from calendar_tool import calendar
 from classroom_tool import classroom
 from email_tool import send_email
 from workers import env
+from utils import get_client
 import json
 
-_client = None
-
-
-def get_client(api_key: str):
-    global _client
-    if _client is None:
-        from openai import (
-            AsyncOpenAI,
-        )  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
-
-        _client = AsyncOpenAI(
-            api_key=api_key,
-            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-            timeout=60.0,
-            max_retries=1,
-        )
-    return _client
 
 
 GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
@@ -81,7 +63,7 @@ async def chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
     confirmations = []
     messages = [
-        {"role": "system", "content": "You are a helpful personal assistant."},
+        {"role": "system", "content": "You are an orchestrator agent. You delegate tasks to subagents."},
         {"role": "user", "content": prompt},
     ]
     while True:

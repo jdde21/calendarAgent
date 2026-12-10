@@ -1,0 +1,93 @@
+from google import genai
+from google.genai import types
+from dotenv import load_dotenv
+from calendar_tool import calendar
+from classroom_tool import classroom
+from email_tool import send_email
+from workers import env
+from shared.utils import get_client
+import json
+
+GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "classroom",
+            "description": """Gets the tasks that are not yet done for each course. It returns
+                            a dict containing the course title as a key and a list containing strings 
+                            describing the course work as well as the deadline""",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_email",
+            "description": """sends an email containing a subject and a body to a recipient""",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "to": {
+                        "type": "string",
+                        "description": "the recipient of the email",
+                    },
+                    "subject": {
+                        "type": "string",
+                        "description": "the subject of the email",
+                    },
+                    "body": {
+                        "type": "string",
+                        "description": "the content of the email",
+                    },
+                },
+                "required": ["to", "subject", "body"],
+            },
+        },
+    },
+]
+
+async def chatbot(prompt):
+    client = get_client(GOOGLE_API_KEY)
+    confirmations = []
+    messages = [
+        {"role": "system", "content": "You are a butler agent. You help with what's on my calendar, what are my to-dos in classroom, and e-mailing"},
+        {"role": "user", "content": prompt},
+    ]
+    while True:
+        response = await client.chat.completions.create(
+            model="gemini-3.1-flash-lite",
+            messages=messages,
+            tools=tools,
+        )
+        msg = response.choices[0].message
+        messages.append(msg)
+        if not msg.tool_calls:
+            return BotReply(text=msg.content, confirmations=confirmations)
+
+        for tc in msg.tool_calls:
+            args = json.loads(tc.function.arguments)
+            name = tc.function.name
+            if name == "classroom":
+                result = await classroom()
+            elif name == "send_email":
+                result = await send_email(**args)
+            else:
+                result = f"Unknown tool: {tc.function.name}"
+            
+            if isinstance(result, dict) and result.get("type") == "confirmation_required":
+                confirmations.append(result)
+                llm_result = {
+                    "status": "awaiting_user_confirmation",
+                    "note": "The user has been shown a confirmation prompt. "
+                            "Do not say the email was sent. Tell them to approve or cancel it.",
+                }
+            else:
+                llm_result = result
+            messages.append(
+                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(llm_result)}
+            )

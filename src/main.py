@@ -8,7 +8,7 @@ from workers import env
 from classroom_tool import classroom
 from calendar_tool import calendar
 from email_tool import email
-from utils import gcall, get_access_token
+from shared.utils import gcall, get_access_token
 import json
 
 load_dotenv()

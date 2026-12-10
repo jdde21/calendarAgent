@@ -71,3 +71,15 @@ def _extract_body(payload: dict) -> str:
     return ""
 
 
+def get_client(api_key: str):
+    from openai import (
+        AsyncOpenAI,
+    )  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
+
+    client = AsyncOpenAI(
+        api_key=api_key,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        timeout=60.0,
+        max_retries=1,
+    )
+    return client

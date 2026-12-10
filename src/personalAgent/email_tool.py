@@ -1,6 +1,6 @@
 import json
 from workers import env
-from utils import get_access_token, gcall, _extract_body
+from shared.utils import get_access_token, gcall, _extract_body
 from urllib.parse import urlencode
 
 BASE = "https://gmail.googleapis.com/gmail/v1/users/me"

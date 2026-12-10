@@ -9,7 +9,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from workers import env
-from utils import get_access_token, gcall, list_submissions
+from shared.utils import get_access_token, gcall, list_submissions
 from urllib.parse import urlencode
 
 
