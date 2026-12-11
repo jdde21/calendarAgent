@@ -54,12 +54,12 @@ class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
     
-async def personal_chatbot(prompt):
+async def personal_chatbot(task):
     client = get_client(GOOGLE_API_KEY)
     confirmations = []
     messages = [
         {"role": "system", "content": "You are a butler agent. You help with what's on my calendar, what are my to-dos in classroom, and e-mailing"},
-        {"role": "user", "content": prompt},
+        {"role": "user", "content": task},
     ]
     while True:
         response = await client.chat.completions.create(
