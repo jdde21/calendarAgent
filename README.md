@@ -52,6 +52,11 @@ More subagents can be added later by registering them with the orchestrator.
 - **Google APIs**: Calendar, Classroom, Gmail
 - **uv** for dependency management
 
+## 📸 Preview
+
+### Telegram Bot Prompting To Send Email
+<img src="./screenshots/telegramBotPreview.pdf" width="600"/>
+
 ## Getting started
 
 ### Prerequisites
