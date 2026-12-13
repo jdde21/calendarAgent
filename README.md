@@ -56,6 +56,7 @@ More subagents can be added later by registering them with the orchestrator.
 
 ### Telegram Bot Prompting To Send Email
 <img src="./screenshots/telegramBotPreview.jpg" width="600"/>
+<img src="./screenshots/telegramBotPreview1.jpg" width="600"/>
 
 ## Getting started
 
