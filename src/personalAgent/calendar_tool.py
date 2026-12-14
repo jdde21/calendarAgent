@@ -1,6 +1,6 @@
 import os
 import json
-import datetime
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -10,6 +10,7 @@ from googleapiclient.errors import HttpError
 from workers import env
 from shared.utils import get_access_token, gcall
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 
@@ -21,7 +22,7 @@ load_dotenv()
 SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
 
 
-async def calendar():
+async def calendar(date: str):
   """Gets the first ten events of the user in the calendar. 
   Use this tool whenever the user asks for their upcoming events
   """
@@ -31,23 +32,27 @@ async def calendar():
   access_token = await get_access_token(token_info)
 
   try:
-    now = datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
-    params = {"timeMin": now, "maxResults": 10, "singleEvents": "true", "orderBy": "startTime"}
+    start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=ZoneInfo("Asia/Manila"))
+    end = start + timedelta(days=1)
+    params = {"timeMin": start.isoformat(), "timeMax": end.isoformat(), "maxResults": 10, "singleEvents": "true", "orderBy": "startTime"}
     events_result_url = f"https://www.googleapis.com/calendar/v3/calendars/primary/events?{urlencode(params)}"
     events_result = await gcall(events_result_url, access_token)
     events = events_result.get("items", [])
 
     if not events:
-      return "No upcoming events found."
+      return f"No events found on {date}."
 
-    events_list = []
+    lines = []
     for event in events:
-      start = event["start"].get("dateTime", event["start"].get("date"))
-      events_list.append(f"{start}, {event["summary"]}")
+      when = event["start"].get("dateTime", event["start"].get("date"))
+      title = event.get("summary", "(No title)")
+      lines.append(f"{when}, {title}")
 
-    return events_list
-  except HttpError as error:
-    return(f"An error occurred: {error}")
+    return "\n".join(lines)
+  except ValueError:
+    return "Invalid date, expected YYYY-MM-DD."
+  except Exception as error:
+      return f"An error occurred: {error}"
 
 
 if __name__ == "__main__":
