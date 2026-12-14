@@ -1,6 +1,6 @@
 import os
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -23,16 +23,15 @@ SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
 
 
 async def calendar(date: str):
-  """Gets the first ten events of the user in the calendar. 
-  Use this tool whenever the user asks for their upcoming events
-  """
+  """Gets the events for a specific date"""
 
   
   token_info = json.loads(getattr(env, "TOKEN_JSON", None))
   access_token = await get_access_token(token_info)
 
   try:
-    start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=ZoneInfo("Asia/Manila"))
+    PH_TZ = timezone(timedelta(hours=8))
+    start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=PH_TZ)
     end = start + timedelta(days=1)
     params = {"timeMin": start.isoformat(), "timeMax": end.isoformat(), "maxResults": 10, "singleEvents": "true", "orderBy": "startTime"}
     events_result_url = f"https://www.googleapis.com/calendar/v3/calendars/primary/events?{urlencode(params)}"

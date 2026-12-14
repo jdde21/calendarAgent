@@ -109,13 +109,13 @@ async def personal_chatbot(task):
                 result = await classroom()
             elif name == "send_email":
                 result = await send_email(**args)
+            elif name == "get_calendar_events":
+                result = await calendar(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
 
-            if (
-                isinstance(result, dict)
-                and result.get("type") == "confirmation_required"
-            ):
+            print(result)
+            if (isinstance(result, dict) and result.get("type") == "confirmation_required"):
                 confirmations.append(result)
                 llm_result = {
                     "status": "awaiting_user_confirmation",
