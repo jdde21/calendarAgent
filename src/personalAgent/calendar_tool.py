@@ -27,14 +27,8 @@ async def calendar():
   """
 
   
-  # token_info = json.loads(getattr(env, "TOKEN_JSON", None))   # use your actual variable name
-  # token_info = os.getenv("TOKEN_JSON")
-  # creds = Credentials.from_authorized_user_info(token_info, SCOPES)
-  token_info = json.loads(getattr(env, "TOKEN_JSON", None))   # use your actual variable name
-  # token_info = os.getenv("TOKEN_JSON")
+  token_info = json.loads(getattr(env, "TOKEN_JSON", None))
   access_token = await get_access_token(token_info)
-
-  
 
   try:
     now = datetime.datetime.now(tz=datetime.timezone.utc).isoformat()

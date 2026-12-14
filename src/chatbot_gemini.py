@@ -37,6 +37,21 @@ class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
 
+from datetime import datetime, timezone, timedelta
+def build_system_prompt() -> str:
+    PH_TZ = timezone(timedelta(hours=8))  # Asia/Manila has no DST, so a fixed offset is safe
+    now = datetime.now(PH_TZ)
+    return (
+        "You are an orchestrator agent. You delegate tasks to subagents.\n\n"
+        f"Current date and time: {now.strftime('%A, %Y-%m-%d %H:%M')} "
+        "(timezone: Asia/Manila, UTC+08:00).\n"
+        "When the user uses relative dates or times such as 'today', 'tomorrow', "
+        "'next Monday', or 'this weekend', resolve them to absolute dates "
+        "(YYYY-MM-DD) using the current date above. Always pass the resolved "
+        "absolute date to subagents instead of the relative phrase, because "
+        "subagents do not know the current date."
+    )
+    
 
 async def chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
@@ -44,7 +59,7 @@ async def chatbot(prompt):
     messages = [
         {
             "role": "system",
-            "content": "You are an orchestrator agent. You delegate tasks to subagents.",
+            "content": build_system_prompt(),
         },
         {"role": "user", "content": prompt},
     ]

@@ -46,19 +46,48 @@ tools = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_calendar_events",
+            "description": """Get the user's Google Calendar events for a single day 
+                            and use for questions like 'what's on my schedule today/tomorrow/on Friday'.""",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "description": (
+                            "The day to fetch events for, in YYYY-MM-DD format "
+                            "(e.g. 2026-12-15). Resolve relative terms such as "
+                            "'today' or 'tomorrow' using the current date given "
+                            "in the system prompt. Do not include a time or timezone."
+                        ),
+                    },
+                },
+                "required": ["date"],
+            },
+        },
+    },
 ]
 
 from dataclasses import dataclass, field
+
+
 @dataclass
 class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
-    
+
+
 async def personal_chatbot(task):
     client = get_client(GOOGLE_API_KEY)
     confirmations = []
     messages = [
-        {"role": "system", "content": "You are a butler agent. You help with what's on my calendar, what are my to-dos in classroom, and e-mailing"},
+        {
+            "role": "system",
+            "content": "You are a butler agent. You help with what's on my calendar, what are my to-dos in classroom, and e-mailing",
+        },
         {"role": "user", "content": task},
     ]
     while True:
@@ -82,17 +111,23 @@ async def personal_chatbot(task):
                 result = await send_email(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
-            
-            
-            if isinstance(result, dict) and result.get("type") == "confirmation_required":
+
+            if (
+                isinstance(result, dict)
+                and result.get("type") == "confirmation_required"
+            ):
                 confirmations.append(result)
                 llm_result = {
                     "status": "awaiting_user_confirmation",
                     "note": "The user has been shown a confirmation prompt. "
-                            "Do not say the email was sent. Tell them to approve or cancel it.",
+                    "Do not say the email was sent. Tell them to approve or cancel it.",
                 }
             else:
                 llm_result = result
             messages.append(
-                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(llm_result)}
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(llm_result),
+                }
             )
