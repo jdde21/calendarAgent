@@ -15,7 +15,7 @@ class Default(WorkerEntrypoint):
         received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
         
         if not hmac.compare_digest(received, SECRET_TOKEN):
-            raise Response("Forbidden", status=403)
+            return Response("Forbidden", status=403)
             
         if request.method == "POST" and request.url.endswith("/webhook"):
             update = json.loads(await request.text())
