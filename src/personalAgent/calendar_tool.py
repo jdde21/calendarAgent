@@ -2,11 +2,6 @@ import os
 import json
 from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
-from googleapiclient.errors import HttpError
 from workers import env
 from shared.utils import get_access_token, gcall
 from urllib.parse import urlencode

@@ -56,44 +56,14 @@ version = "0.162.0"
 wheels = [{ url = "https://files.pythonhosted.org/packages/b4/4f/3f2c25c9b43970b5e9a08beb5e04776247edea684ddc0930f4f02f0bb6cb/fastapi-0.162.0-py3-none-any.whl", upload-time = 2026-10-23T18:47:31Z, size = 148912, hashes = { sha256 = "3785963de305dd09912426cb81f2d230fce98ab3521cdfe97265c8d14983128c" } }]
 
 [[packages]]
-name = "google-api-core"
-version = "2.44.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/c9/73/4068d4b123d206f42e44d476b6ed4de773d81efc4e88101ff82e318b9a7a/google_api_core-2.44.0-py3-none-any.whl", upload-time = 2026-11-05T18:39:01Z, size = 225627, hashes = { sha256 = "8cb9ad8af28de9bc75121686d69b697ce0937e21fad2ad80c9a7e89f22b26e1f" } }]
-
-[[packages]]
-name = "google-api-python-client"
-version = "2.201.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/8b/c0/221313acdee33b8e5d3fe8a06ba398fc18cfd14627816764bb00318a6065/google_api_python_client-2.201.0-py3-none-any.whl", upload-time = 2026-09-30T22:06:18Z, size = 16812656, hashes = { sha256 = "2d9bf1ba3f12eee8ed3d0f1791ce0605d163432f496baa72d3677faa2cf097d6" } }]
-
-[[packages]]
 name = "google-auth"
 version = "2.62.2"
 wheels = [{ url = "https://files.pythonhosted.org/packages/a0/d4/0f8481baa50f75db3bb19a0df79fe19615e66eccfc3afb0b946dcb8791b3/google_auth-2.62.2-py3-none-any.whl", upload-time = 2026-11-10T15:50:53Z, size = 270150, hashes = { sha256 = "e9bcdb0679b6a4369ac327c5c59f06d92f7b4cd2624e7100294c14632f55a36b" } }]
 
 [[packages]]
-name = "google-auth-httplib2"
-version = "0.4.4"
-wheels = [{ url = "https://files.pythonhosted.org/packages/de/ea/27cf5d623efdc1cdb2632b4c872ac5092cd3895671ba1d5004e73c3f1a7c/google_auth_httplib2-0.4.4-py3-none-any.whl", upload-time = 2026-10-01T18:07:31Z, size = 9542, hashes = { sha256 = "bbe5d7b2401bb3a4017f4720e1e91bd273ab9a2bb60b84e65edbc0de127852da" } }]
-
-[[packages]]
-name = "google-auth-oauthlib"
-version = "1.5.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/5a/bb/b5cc0757ad2f8068e7eb7180c37f82eb488627624c1b1214aa47ddbc032c/google_auth_oauthlib-1.5.0-py3-none-any.whl", upload-time = 2026-09-29T19:25:31Z, size = 20348, hashes = { sha256 = "71625fdea21c6c03217eb9ff13741c3096e6d257ebca0ad084dbd6e9f4aa4ef4" } }]
-
-[[packages]]
 name = "google-genai"
 version = "2.34.0"
 wheels = [{ url = "https://files.pythonhosted.org/packages/2e/42/c24db865d9231b1c672ea26242a4dcf340e200bb1a9823dce4aa9c4c07a4/google_genai-2.34.0-py3-none-any.whl", upload-time = 2026-10-29T06:43:21Z, size = 1258155, hashes = { sha256 = "a4cb02aebc4c357f863d2938132f0e3f7967fc5e00b8a4078673f68aad340665" } }]
-
-[[packages]]
-name = "googleapis-common-protos"
-version = "1.76.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/05/6d/78dc67a9e779e594b49bf62604034d3a6aa428a55afc729cafda4b7333e1/googleapis_common_protos-1.76.0-py3-none-any.whl", upload-time = 2026-10-22T23:43:10Z, size = 307707, hashes = { sha256 = "59e13344a9f3651aa201a03e2bee815a3bf43a4baf1f9ff8a9b62a840ce25fac" } }]
-
-[[packages]]
-name = "httplib2"
-version = "0.32.1"
-wheels = [{ url = "https://files.pythonhosted.org/packages/9c/47/1d02221cde942fdd7a4ce4a940682e0b054534215ab02ffdee4955e4d66c/httplib2-0.32.1-py3-none-any.whl", upload-time = 2026-10-28T10:21:57Z, size = 92277, hashes = { sha256 = "82e7a6ab08fcb27879864ddf63dbb529fb032ca336c331cb1597d6dd8b47c92e" } }]
 
 [[packages]]
 name = "httpx"
@@ -125,11 +95,6 @@ version = "0.19.0"
 wheels = [{ url = "https://files.pythonhosted.org/packages/ce/aa/14e436a6a0fa643a66867f32e68e9683e5ccfaa8ff6df13781611dc62783/jiter-0.19.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", upload-time = 2026-11-06T15:02:21Z, size = 111991, hashes = { sha256 = "707b8194222a343c4a5e1574df95f5ade03e3f1cbdba77d8c89c6af0f40d92cd" } }]
 
 [[packages]]
-name = "oauthlib"
-version = "4.0.1"
-wheels = [{ url = "https://files.pythonhosted.org/packages/df/ef/3b8adde1b32a6f540758bff734d3442c621734c83708e5f02b0ba2f43b84/oauthlib-4.0.1-py3-none-any.whl", upload-time = 2026-10-31T09:52:56Z, size = 161934, hashes = { sha256 = "498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61" } }]
-
-[[packages]]
 name = "openai"
 version = "3.63.0"
 wheels = [{ url = "https://files.pythonhosted.org/packages/7b/b7/ef0bc74ed9d6d0c79a0b50bb36963a184a4631385eb1354c01630251b534/openai-3.63.0-py3-none-any.whl", upload-time = 2026-12-03T05:41:32Z, size = 2483418, hashes = { sha256 = "51dbe5be02a11eb18b8ac35f2e89bdfbed42b40516f371648197bf7c4e721625" } }]
@@ -138,16 +103,6 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/7b/b7/ef0bc74ed9d6d0c
 name = "opentelemetry-api"
 version = "1.45.2"
 wheels = [{ url = "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl", upload-time = 2026-10-29T17:29:06Z, size = 60335, hashes = { sha256 = "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34" } }]
-
-[[packages]]
-name = "proto-plus"
-version = "1.29.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/b1/05/a3ef5b1161498e7b5a2a60288a9cf41b9149e94555423a43ec536737ac1a/proto_plus-1.29.0-py3-none-any.whl", upload-time = 2026-09-29T19:25:50Z, size = 50786, hashes = { sha256 = "8acd070469a7aaf43f440b022ef9757c8cac1a9f866e933f59ae98669ddc6c8b" } }]
-
-[[packages]]
-name = "protobuf"
-version = "7.36.2"
-wheels = [{ url = "https://files.pythonhosted.org/packages/e4/04/d52c7016b04b6c5108f26691f9d33ec82a9b65d041f1a9c771137693d618/protobuf-7.36.2-py3-none-any.whl", upload-time = 2026-09-17T20:07:58Z, size = 179806, hashes = { sha256 = "bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e" } }]
 
 [[packages]]
 name = "pyasn1"
@@ -181,11 +136,6 @@ version = "2.16.2"
 wheels = [{ url = "https://files.pythonhosted.org/packages/39/88/4131c51ff87b7cd7f82a1194d0c0a2b7ca68c72d9da04c3b7e69ab91a79f/pydantic_settings-2.16.2-py3-none-any.whl", upload-time = 2026-10-28T11:14:26Z, size = 81994, hashes = { sha256 = "8d523e5c129b097686bde019bd6109bff53f4c8c3f63f1ddf9933ffa42e5ab4f" } }]
 
 [[packages]]
-name = "pyparsing"
-version = "3.3.3"
-wheels = [{ url = "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl", upload-time = 2026-09-20T20:59:04Z, size = 126420, hashes = { sha256 = "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4" } }]
-
-[[packages]]
 name = "python-dotenv"
 version = "1.2.4"
 wheels = [{ url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", upload-time = 2026-10-01T05:36:08Z, size = 23266, hashes = { sha256 = "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc" } }]
@@ -194,11 +144,6 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89
 name = "requests"
 version = "2.34.2"
 wheels = [{ url = "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl", upload-time = 2026-05-14T19:25:26Z, size = 73075, hashes = { sha256 = "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0" } }]
-
-[[packages]]
-name = "requests-oauthlib"
-version = "2.0.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/3b/5d/63d4ae3b9daea098d5d6f5da83984853c1bbacd5dc826764b249fe119d24/requests_oauthlib-2.0.0-py2.py3-none-any.whl", upload-time = 2024-03-22T20:32:28Z, size = 24179, hashes = { sha256 = "7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36" } }]
 
 [[packages]]
 name = "sniffio"
@@ -227,11 +172,6 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491dd
 name = "typing-inspection"
 version = "0.4.5"
 wheels = [{ url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", upload-time = 2026-11-04T14:13:22Z, size = 14874, hashes = { sha256 = "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39" } }]
-
-[[packages]]
-name = "uritemplate"
-version = "4.2.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/a9/99/3ae339466c9183ea5b8ae87b34c0b897eda475d2aec2307cae60e5cd4f29/uritemplate-4.2.0-py3-none-any.whl", upload-time = 2025-06-02T15:12:03Z, size = 11488, hashes = { sha256 = "962201ba1c4edcab02e60f9a0d3821e82dfc5d2d6662a21abd533879bdb8a686" } }]
 
 [[packages]]
 name = "urllib3"
