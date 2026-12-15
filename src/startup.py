@@ -9,6 +9,7 @@ import requests
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+SECRET_TOKEN = os.getenv("SECRET_TOKEN")
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 WEBHOOK_URL = "https://passion-hazing-plaster.ngrok-free.dev/webhook"
 
@@ -17,7 +18,7 @@ http_client = httpx.AsyncClient()
 # --- STARTUP: Register Webhook ---
 def set_webhook():
     url = f"{TELEGRAM_API_URL}/setWebhook"
-    response = requests.post(url, json={"url": WEBHOOK_URL})
+    response = requests.post(url, json={"url": WEBHOOK_URL, "secret_token": SECRET_TOKEN,})
     print(response.json())
 
 if __name__ == "__main__":

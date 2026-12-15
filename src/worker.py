@@ -1,14 +1,22 @@
 import asyncio
 import json
-
-from workers import WorkerEntrypoint, Response
+from workers import WorkerEntrypoint, Response, env
 import asgi
-
 from main import app, handle_update
+from workers import env
+import hmac
+
+SECRET_TOKEN = getattr(env, "SECRET_TOKEN", None)
+
 
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+        
+        if not hmac.compare_digest(received, SECRET_TOKEN):
+            raise Response("Forbidden", status=403)
+            
         if request.method == "POST" and request.url.endswith("/webhook"):
             update = json.loads(await request.text())
             self.ctx.waitUntil(asyncio.create_task(handle_update(update)))
