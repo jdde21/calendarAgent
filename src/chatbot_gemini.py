@@ -13,17 +13,26 @@ tools = [
         "type": "function",
         "function": {
             "name": "personal_chatbot",
-            "description": """This is a chatbot that handles personal tasks such as e-mailing, checking to-dos in google classroom, and knowing what's on the calendar""",
+            "description": (
+                "A chatbot that handles personal tasks: sending emails, checking "
+                "to-dos in Google Classroom, checking what's on the calendar, and "
+                "creating calendar events."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "task": {
                         "type": "string",
-                        "description": """The specific task within the prompt that is appropriate for personal_chatbot. 
-                                        This includes anything that has to do with sending an email, 
-                                        checking to-dos, and knowing what's on the calendar""",
+                        "description": (
+                            "The specific task within the prompt that is appropriate "
+                            "for personal_chatbot. This includes anything to do with "
+                            "sending an email, checking to-dos, checking what's on "
+                            "the calendar, and adding events to the calendar "
+                            "(e.g. 'add a dentist appointment tomorrow')."
+                        ),
                     }
                 },
+                "required": ["task"],
             },
         },
     },
@@ -37,9 +46,14 @@ class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
 
+
 from datetime import datetime, timezone, timedelta
+
+
 def build_system_prompt() -> str:
-    PH_TZ = timezone(timedelta(hours=8))  # Asia/Manila has no DST, so a fixed offset is safe
+    PH_TZ = timezone(
+        timedelta(hours=8)
+    )  # Asia/Manila has no DST, so a fixed offset is safe
     now = datetime.now(PH_TZ)
     return (
         "You are an orchestrator agent. You delegate tasks to subagents.\n\n"
@@ -51,7 +65,7 @@ def build_system_prompt() -> str:
         "absolute date to subagents instead of the relative phrase, because "
         "subagents do not know the current date."
     )
-    
+
 
 async def chatbot(prompt):
     client = get_client(GOOGLE_API_KEY)
@@ -85,7 +99,7 @@ async def chatbot(prompt):
 
             if result.confirmations:
                 confirmations = result.confirmations
-                
+
             messages.append(
                 {
                     "role": "tool",

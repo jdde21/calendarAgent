@@ -27,8 +27,13 @@ async def send_telegram_message(chat_id: int, text: str):
     
     async with httpx.AsyncClient() as client:
         print("message is: ", text)
-        response = await client.post(url, json=payload)
-        return response.json()
+        try:
+            response = await client.post(url, json=payload)
+            print("status:", response.status_code, response.text)
+            return response.json()
+        except Exception as e:
+            print("send failed:", type(e).__name__, repr(e))
+            raise
   
 async def actually_send(draft: dict) -> dict:
     import base64

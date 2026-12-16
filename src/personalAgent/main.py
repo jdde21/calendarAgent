@@ -1,4 +1,4 @@
-from personalAgent.calendar_tool import calendar
+from personalAgent.calendar_tool import calendar, calendar_event
 from personalAgent.classroom_tool import classroom
 from personalAgent.email_tool import send_email
 from workers import env
@@ -69,6 +69,42 @@ tools = [
             },
         },
     },
+    {
+    "type": "function",
+    "function": {
+        "name": "create_calendar_events",
+        "description": (
+            "Create one or more events on the user's Google Calendar for a single "
+            "specific date. Use for requests like 'add a dentist appointment tomorrow', "
+            "'put submission deadline and group meeting on Dec 20', or "
+            "'remind me to buy gifts on Friday'. Events are created as all-day events."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "description": (
+                        "The day to create the events on, in YYYY-MM-DD format "
+                        "(e.g. 2026-12-15). Resolve relative terms such as "
+                        "'today' or 'tomorrow' using the current date given "
+                        "in the system prompt. Do not include a time or timezone."
+                    ),
+                },
+                "events": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": (
+                        "Titles of the events to create on that date, one string "
+                        "per event (e.g. ['Thesis defense', 'Group meeting']). "
+                        "Use a single-item list for one event."
+                    ),
+                },
+            },
+            "required": ["date", "events"],
+        },
+    },
+},
 ]
 
 from dataclasses import dataclass, field
@@ -111,6 +147,8 @@ async def personal_chatbot(task):
                 result = await send_email(**args)
             elif name == "get_calendar_events":
                 result = await calendar(**args)
+            elif name == "create_calendar_events":
+                result = await calendar_event(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
 
