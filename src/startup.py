@@ -11,7 +11,8 @@ load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 SECRET_TOKEN = os.getenv("SECRET_TOKEN")
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
-WEBHOOK_URL = "https://passion-hazing-plaster.ngrok-free.dev/webhook"
+# WEBHOOK_URL = "https://passion-hazing-plaster.ngrok-free.dev/webhook"
+WEBHOOK_URL = "https://my-ai-workflow.testjdde.workers.dev/webhook"
 
 http_client = httpx.AsyncClient()
 

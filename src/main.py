@@ -85,15 +85,16 @@ async def handle_update(update: dict):
         chat_id = update["message"]["chat"]["id"]
         try:
             response = await chatbot(user_text)
+            final_reply = response.text
+    
+            for c in response.confirmations:
+                await ask_confirmation(chat_id, c["draft_id"], c["draft"])
         except Exception as e:
             print(f"chatbot failed: {type(e).__name__}: {e}")
-            response = "Something went wrong, please try again."
-    
-        if response.text:
-            await send_telegram_message(chat_id, response.text)
+            final_reply = "Something went wrong, please try again."
+        
+        await send_telegram_message(chat_id, final_reply)
 
-        for c in response.confirmations:
-            await ask_confirmation(chat_id, c["draft_id"], c["draft"])
 
     # print(f"Chat ID from message: {chat_id}")
     # print(f"Message: {sent}")

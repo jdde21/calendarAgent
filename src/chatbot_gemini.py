@@ -84,7 +84,7 @@ async def chatbot(prompt):
             tools=tools,
         )
         msg = response.choices[0].message
-        messages.append(msg)
+        messages.append(msg.model_dump())
         if not msg.tool_calls:
             return BotReply(text=msg.content, confirmations=confirmations)
 

@@ -10,6 +10,7 @@ load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
+#WEBHOOK_URL = "https://passion-hazing-plaster.ngrok-free.dev/webhook"
 WEBHOOK_URL = "https://my-ai-workflow.testjdde.workers.dev/webhook"
 
 def remove_webhook():

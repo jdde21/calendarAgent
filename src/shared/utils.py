@@ -70,16 +70,82 @@ def _extract_body(payload: dict) -> str:
             return body
     return ""
 
+import json
+import httpx
 
-def get_client(api_key: str):
-    from openai import (
-        AsyncOpenAI,
-    )  # imported at request time, not startup dahil nagkakaerror yung runtime environment ng worker if na import agad to startup palang
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
-    client = AsyncOpenAI(
-        api_key=api_key,
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-        timeout=60.0,
-        max_retries=1,
-    )
-    return client
+
+"""
+the following classes and objects were made to replicate openai's sdk. this was done since openai's sdk 
+was too much for cloudflare worker's cpu
+
+replaced the following:
+from openai import (AsyncOpenAI)
+client = AsyncOpenAI(
+    api_key=api_key,
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    timeout=60.0,
+    max_retries=1,
+)
+
+"""
+class _Obj:
+    """Dict wrapper with attribute access; missing keys return None (like the SDK)."""
+
+    def __init__(self, data: dict):
+        self._data = data
+
+    def __getattr__(self, name):
+        v = self._data.get(name)
+        return _wrap(v)
+
+    def model_dump(self, **_):
+        return self._data
+
+
+def _wrap(v):
+    if isinstance(v, dict):
+        return _Obj(v)
+    if isinstance(v, list):
+        return [_wrap(i) for i in v]
+    return v
+
+def _unwrap(v):
+    if isinstance(v, _Obj):
+        return _unwrap(v._data)
+    if isinstance(v, dict):
+        return {k: _unwrap(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_unwrap(i) for i in v]
+    return v
+
+class _Completions:
+    def __init__(self, client):
+        self._client = client
+
+    async def create(self, **kwargs):
+        r = await self._client._http.post(
+            f"{BASE_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {self._client._api_key}"},
+            json=_unwrap(kwargs),
+        )
+        if r.status_code >= 400:
+            raise RuntimeError(f"Gemini API error {r.status_code}: {r.text[:500]}")
+        return _wrap(r.json())
+
+
+class _Chat:
+    def __init__(self, client):
+        self.completions = _Completions(client)
+
+
+class GeminiClient:
+    def __init__(self, api_key: str):
+        self._api_key = api_key
+        self._http = httpx.AsyncClient(timeout=60.0)
+        self.chat = _Chat(self)
+
+
+def get_client(api_key: str) -> GeminiClient:
+    return GeminiClient(api_key)
