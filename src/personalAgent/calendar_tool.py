@@ -49,15 +49,21 @@ async def calendar(date: str):
     except Exception as error:
         return f"An error occurred: {error}"
 
+def build_times(date_str: str, time_str: str, duration_min: int = 60):
+    # date_str: "2026-12-20", time_str: "14:30" (24-hour)
+    start = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+    end = start + timedelta(minutes=duration_min)
+    return start, end
 
-async def calendar_event(date: str, events: list[str]):
+async def calendar_event(date: str, events: list[str], time: str):
     token_info = json.loads(getattr(env, "TOKEN_JSON", None))
     access_token = await get_access_token(token_info)
 
     try:
         PH_TZ = timezone(timedelta(hours=8))
-        start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=PH_TZ)
-        end = start + timedelta(days=1)
+        start, end = build_times(date, time)
+        # start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=PH_TZ)
+        # end = start + timedelta(days=1)
         events_summary = []
         for event in events:
           body = {
