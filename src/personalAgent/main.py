@@ -95,10 +95,9 @@ tools = [
                         "type": "string",
                         "description": (
                             "The start time of the event in 24-hour HH:MM format "
-                            "(e.g. 14:30 for 2:30 PM). Resolve phrases such as "
-                            "'3pm' or 'noon' to this format. Omit this field entirely "
-                            "if the user did not specify a time, which creates an "
-                            "all-day event. Do not include a date or timezone."
+                            "(e.g. 14:30 for 2:30 PM). Only include this if the user "
+                            "explicitly gave a time; never guess one. "
+                            "Do not include a date or timezone."
                         ),
                     },
                     "events": {
