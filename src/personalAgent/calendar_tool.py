@@ -55,15 +55,13 @@ def build_times(date_str: str, time_str: str, duration_min: int = 60):
     end = start + timedelta(minutes=duration_min)
     return start, end
 
-async def calendar_event(date: str, events: list[str], time: str = "00:00"):
+async def calendar_event(date: str, events: list[str], time: str = "08:00"):
     token_info = json.loads(getattr(env, "TOKEN_JSON", None))
     access_token = await get_access_token(token_info)
 
     try:
         PH_TZ = timezone(timedelta(hours=8))
         start, end = build_times(date, time)
-        # start = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=PH_TZ)
-        # end = start + timedelta(days=1)
         events_summary = []
         for event in events:
           body = {
