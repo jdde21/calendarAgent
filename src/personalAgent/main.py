@@ -70,41 +70,51 @@ tools = [
         },
     },
     {
-    "type": "function",
-    "function": {
-        "name": "create_calendar_events",
-        "description": (
-            "Create one or more events on the user's Google Calendar for a single "
-            "specific date. Use for requests like 'add a dentist appointment tomorrow', "
-            "'put submission deadline and group meeting on Dec 20', or "
-            "'remind me to buy gifts on Friday'. Events are created as all-day events."
-        ),
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "date": {
-                    "type": "string",
-                    "description": (
-                        "The day to create the events on, in YYYY-MM-DD format "
-                        "(e.g. 2026-12-15). Resolve relative terms such as "
-                        "'today' or 'tomorrow' using the current date given "
-                        "in the system prompt. Do not include a time or timezone."
-                    ),
+        "type": "function",
+        "function": {
+            "name": "create_calendar_events",
+            "description": (
+                "Create one or more events on the user's Google Calendar for a single "
+                "specific date. Use for requests like 'add a dentist appointment tomorrow', "
+                "'put submission deadline and group meeting on Dec 20', or "
+                "'remind me to buy gifts on Friday'. Events are created as all-day events."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "description": (
+                            "The day to create the events on, in YYYY-MM-DD format "
+                            "(e.g. 2026-12-15). Resolve relative terms such as "
+                            "'today' or 'tomorrow' using the current date given "
+                            "in the system prompt. Do not include a time or timezone."
+                        ),
+                    },
+                    "time": {
+                        "type": "string",
+                        "description": (
+                            "The start time of the event in 24-hour HH:MM format "
+                            "(e.g. 14:30 for 2:30 PM). Resolve phrases such as "
+                            "'3pm' or 'noon' to this format. Omit this field entirely "
+                            "if the user did not specify a time, which creates an "
+                            "all-day event. Do not include a date or timezone."
+                        ),
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": (
+                            "Titles of the events to create on that date, one string "
+                            "per event (e.g. ['Thesis defense', 'Group meeting']). "
+                            "Use a single-item list for one event."
+                        ),
+                    },
                 },
-                "events": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": (
-                        "Titles of the events to create on that date, one string "
-                        "per event (e.g. ['Thesis defense', 'Group meeting']). "
-                        "Use a single-item list for one event."
-                    ),
-                },
+                "required": ["date", "events"],
             },
-            "required": ["date", "events"],
         },
     },
-},
 ]
 
 from dataclasses import dataclass, field
@@ -153,7 +163,10 @@ async def personal_chatbot(task):
                 result = f"Unknown tool: {tc.function.name}"
 
             print(result)
-            if (isinstance(result, dict) and result.get("type") == "confirmation_required"):
+            if (
+                isinstance(result, dict)
+                and result.get("type") == "confirmation_required"
+            ):
                 confirmations.append(result)
                 llm_result = {
                     "status": "awaiting_user_confirmation",

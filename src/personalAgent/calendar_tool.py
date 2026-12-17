@@ -55,7 +55,7 @@ def build_times(date_str: str, time_str: str, duration_min: int = 60):
     end = start + timedelta(minutes=duration_min)
     return start, end
 
-async def calendar_event(date: str, events: list[str], time: str):
+async def calendar_event(date: str, events: list[str], time: str = "00:00"):
     token_info = json.loads(getattr(env, "TOKEN_JSON", None))
     access_token = await get_access_token(token_info)
 
