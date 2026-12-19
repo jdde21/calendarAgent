@@ -1,6 +1,6 @@
 from personalAgent.calendar_tool import calendar, calendar_event
 from personalAgent.classroom_tool import classroom
-from personalAgent.email_tool import send_email
+from personalAgent.email_tool import send_email, read_email
 from workers import env
 from shared.utils import get_client
 import json
@@ -72,11 +72,15 @@ tools = [
     {
         "type": "function",
         "function": {
-            "name": "email",
-            "description": """Gets the latest unread email in the inbox received on a specific
-                        date. It returns a dict containing the sender, subject, date,
-                        a short snippet, and the body of the email. Returns nothing
-                        if there is no unread email on that date.""",
+            "name": "read_email",
+            "description": """Gets the unread emails in the inbox received on a specific date
+                        (up to 10, newest first). It returns a dict with two keys:
+                        "emails", a list of dicts each containing the sender ("from")
+                        and the "subject" of an email, and "has_more", which is True if
+                        there are more unread emails on that date that were not
+                        included in the list. If has_more is True, tell the user that
+                        there are additional unread emails not shown. If there are no
+                        unread emails on that date, "emails" is an empty list.""",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -176,6 +180,8 @@ async def personal_chatbot(task):
                 result = await classroom()
             elif name == "send_email":
                 result = await send_email(**args)
+            elif name == "read_email":
+                result = await read_email(**args)
             elif name == "get_calendar_events":
                 result = await calendar(**args)
             elif name == "create_calendar_events":
