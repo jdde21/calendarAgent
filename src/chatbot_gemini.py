@@ -64,6 +64,7 @@ def build_system_prompt() -> str:
         "(YYYY-MM-DD) using the current date above. Always pass the resolved "
         "absolute date to subagents instead of the relative phrase, because "
         "subagents do not know the current date."
+        "Reply in plain text"
     )
 
 
