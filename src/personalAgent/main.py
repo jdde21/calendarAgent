@@ -72,6 +72,28 @@ tools = [
     {
         "type": "function",
         "function": {
+            "name": "email",
+            "description": """Gets the latest unread email in the inbox received on a specific
+                        date. It returns a dict containing the sender, subject, date,
+                        a short snippet, and the body of the email. Returns nothing
+                        if there is no unread email on that date.""",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "description": """The date to get emails for, in YYYY-MM-DD format
+                                    (e.g. 2026-12-19). Use today's date if the user
+                                    says 'today'.""",
+                    },
+                },
+                "required": ["date"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "create_calendar_events",
             "description": (
                 "Create one or more events on the user's Google Calendar for a single "
