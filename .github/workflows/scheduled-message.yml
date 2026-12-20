@@ -2,9 +2,8 @@ name: Scheduled Telegram message
 
 on:
   schedule:
-    - cron: "0 0 * * *"   # 8:00 AM PHT
-    - cron: "0 9 * * *"   # 5:00 PM PHT
-  workflow_dispatch:       # lets you trigger it manually to test
+    - cron: "17 0-12/2 * * *"   # 8:17 AM, 10:17 AM, 12:17 PM, 2:17 PM, 4:17 PM, 6:17 PM PHT
+  workflow_dispatch:
 
 jobs:
   send:
