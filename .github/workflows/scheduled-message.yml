@@ -1,0 +1,39 @@
+name: Scheduled Telegram message
+
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 8:00 AM PHT
+    - cron: "0 9 * * *"   # 5:00 PM PHT
+  workflow_dispatch:       # lets you trigger it manually to test
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send fake Telegram update to webhook
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          SECRET_TOKEN: ${{ secrets.TELEGRAM_SECRET_TOKEN }}
+        run: |
+          NOW=$(date +%s)
+
+          PAYLOAD=$(jq -n \
+            --argjson now "$NOW" \
+            --argjson chat_id "$CHAT_ID" \
+            --arg text "what are my events today and what are my unread emails today?" \
+            '{
+              update_id: $now,
+              message: {
+                message_id: $now,
+                date: $now,
+                from: { id: $chat_id, is_bot: false, first_name: "Scheduler" },
+                chat: { id: $chat_id, type: "private" },
+                text: $text
+              }
+            }')
+
+          curl --fail-with-body -sS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-Telegram-Bot-Api-Secret-Token: $SECRET_TOKEN" \
+            -d "$PAYLOAD"
