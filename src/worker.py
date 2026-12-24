@@ -9,17 +9,25 @@ import hmac
 SECRET_TOKEN = getattr(env, "SECRET_TOKEN", None)
 
 
-
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
-        
+
         if not hmac.compare_digest(received, SECRET_TOKEN):
             return Response("Forbidden", status=403)
-            
+
         if request.method == "POST" and request.url.endswith("/webhook"):
-            update = json.loads(await request.text())
-            self.ctx.waitUntil(asyncio.create_task(handle_update(update)))
+            body = await request.text()
+            await self.env.CHAT_QUEUE.send(body)
             return Response("ok")
 
         return await asgi.fetch(app, request.js_object, self.env)
+
+    async def queue(self, batch, env=None, ctx=None):
+        for message in batch.messages:
+            try:
+                update = json.loads(message.body)
+                await handle_update(update)
+            except Exception as e:
+                print("handle_update error:", repr(e))
+            message.ack()

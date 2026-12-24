@@ -1,8 +1,6 @@
-import os
 import json
 import calendar
 from datetime import date, datetime, timedelta
-from dotenv import load_dotenv
 from workers import env
 from shared.utils import get_access_token, gcall, list_submissions
 from urllib.parse import urlencode

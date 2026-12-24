@@ -1,7 +1,6 @@
 import os
 import httpx
 from pydantic import BaseModel
-from dotenv import load_dotenv
 from fastapi import FastAPI, Request, HTTPException, Header, status, BackgroundTasks
 from chatbot_gemini import chatbot
 from workers import env
@@ -9,7 +8,6 @@ from shared.utils import gcall, get_access_token
 import json
 from fastapi.responses import HTMLResponse
 
-load_dotenv()
 
 BOT_TOKEN = getattr(env, "BOT_TOKEN", None)
 EMAIL = getattr(env, "EMAIL", None)

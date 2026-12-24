@@ -1,6 +1,5 @@
 from google import genai
 from google.genai import types
-from dotenv import load_dotenv
 from workers import env
 from shared.utils import get_client
 from personalAgent.main import personal_chatbot
