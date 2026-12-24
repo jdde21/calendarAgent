@@ -7,10 +7,12 @@ from chatbot_gemini import chatbot
 from workers import env
 from shared.utils import gcall, get_access_token
 import json
+from fastapi.responses import HTMLResponse
 
 load_dotenv()
 
 BOT_TOKEN = getattr(env, "BOT_TOKEN", None)
+EMAIL = getattr(env, "EMAIL", None)
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
     
@@ -144,10 +146,25 @@ async def telegram_webhook(request: Request, background: BackgroundTasks):
         
     return {"status": "ok"}
 
-@app.get("/test")
-async def test(request: Request):
-    return await email() 
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    return """
+    <h1>my-ai-workflow</h1>
+    <p>A personal Telegram assistant for Google Classroom, Calendar and Gmail.</p>
+    <a href="/privacy">Privacy Policy</a>
+    """
 
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy():
+    return f"""
+    <h1>Privacy Policy</h1>
+    <p>This is a personal app used only by its developer.</p>
+    <p>It accesses Google Classroom, Calendar and Gmail data to answer requests
+    and perform actions through a Telegram bot.</p>
+    <p>Data needed for a request may be processed by Telegram, Cloudflare and
+    Google's Gemini API. It is not sold or used for advertising.</p>
+    <p>Access can be revoked anytime in your Google Account settings.</p>
+    """
 @app.on_event("shutdown")
 async def shutdown_event():
     """Clean up the HTTP client session when the server stops."""
