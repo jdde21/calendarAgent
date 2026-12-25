@@ -54,9 +54,10 @@ More subagents can be added later by registering them with the orchestrator.
 
 ## 📸 Preview
 
-### Telegram Bot Prompting To Send Email
-<img src="./screenshots/telegramBotPreview.jpg" width="600"/>
-<img src="./screenshots/telegramBotPreview1.jpeg" width="600"/>
+| Telegram Bot Prompting To Send Email | Asking for Events on Google Calendar |
+|:---:|:---:|
+| ![Send email prompt](screenshots/telegramBotPreview.jpg) | ![Calendar events](screenshots/telegramBotCalendar.jpg) |
+| ![Send email result](screenshots/calendarEvents.jpeg) | |
 
 ## Getting started
 
