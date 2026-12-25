@@ -15,3 +15,6 @@ queue = "chat-queue"
 queue = "chat-queue"
 max_batch_size = 1
 max_retries = 0
+
+[triggers]
+crons = ["0 0,9 * * *"]

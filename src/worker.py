@@ -10,6 +10,12 @@ SECRET_TOKEN = getattr(env, "SECRET_TOKEN", None)
 
 
 class Default(WorkerEntrypoint):
+    async def scheduled(self, controller, env, ctx):
+        chat_id = int(self.env.CHAT_ID)
+        prompt = "what are my events today and what are my unread emails today?"
+        update = {"message": {"text": prompt, "chat": {"id": chat_id}}}
+        await handle_update(update)
+
     async def fetch(self, request):
         received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
 
