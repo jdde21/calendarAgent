@@ -54,10 +54,20 @@ More subagents can be added later by registering them with the orchestrator.
 
 ## 📸 Preview
 
-| Telegram Bot Prompting To Send Email | Asking for Events on Google Calendar |
-|:---:|:---:|
-| ![Send email prompt](screenshots/telegramBotPreview.jpg) | ![Calendar events](screenshots/calendarEvents.jpeg) |
-| ![Send email result](screenshots/telegramBotPreview1.jpeg) | |
+<table>
+<tr>
+<th>Telegram Bot Prompting To Send Email</th>
+<th>Asking for Events on Google Calendar</th>
+</tr>
+<tr>
+<td><img src="screenshots/telegramBotPreview.jpg" width="300" height="600" alt="Send email prompt"/></td>
+<td><img src="screenshots/calendarEvents.jpeg" width="300" height="600" alt="Calendar events"/></td>
+</tr>
+<tr>
+<td><img src="screenshots/telegramBotPreview1.jpeg" width="300" height="600" alt="Send email result"/></td>
+<td><img src="screenshots/calendarEventsProof.png" width="300" height="600" alt="Calendar events result"/></td>
+</tr>
+</table>
 
 ## Getting started
 
