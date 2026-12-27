@@ -54,10 +54,25 @@ async def actually_send(draft: dict) -> dict:
         method="POST",
         body={"raw": gmail_raw},
     )
-    
+
+async def download_file(file_id: str) -> bytes:
+    r = await http_client.get(
+        f"{TELEGRAM_API_URL}/getFile",
+        params={"file_id": file_id},
+    )
+    r.raise_for_status()
+    path = r.json()["result"]["file_path"]
+
+    r = await http_client.get(f"{TELEGRAM_API_URL}/{path}")
+    r.raise_for_status()
+    return r.content
+
 async def handle_update(update: dict):
 
     cb = update.get("callback_query")
+    message = update.get("message")
+    if message:
+        document = message.get("document")
     if cb:
         action, draft_id = cb["data"].split(":", 1)
         chat_id = cb["message"]["chat"]["id"]
@@ -80,6 +95,8 @@ async def handle_update(update: dict):
         )
         
         await send_telegram_message(chat_id, reply)
+    elif document:
+        document["file_id"], document.get("file_name", "file"), document.get("mime_type", "")
     else:
         user_text = update["message"]["text"]
         chat_id = update["message"]["chat"]["id"]
