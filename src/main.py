@@ -63,7 +63,7 @@ async def download_file(file_id: str) -> bytes:
     r.raise_for_status()
     path = r.json()["result"]["file_path"]
 
-    r = await http_client.get(f"{TELEGRAM_API_URL}/{path}")
+    r = await http_client.get(f"https://api.telegram.org/file/bot{BOT_TOKEN}/{path}")
     r.raise_for_status()
     return r.content
 
@@ -96,7 +96,10 @@ async def handle_update(update: dict):
         
         await send_telegram_message(chat_id, reply)
     elif document:
-        document["file_id"], document.get("file_name", "file"), document.get("mime_type", "")
+        fileID = document["file_id"]
+        data = await download_file(fileID)
+        text = data.decode("utf-8")
+        first_lines = "\n".join(text.splitlines()[:5])
     else:
         user_text = update["message"]["text"]
         chat_id = update["message"]["chat"]["id"]
@@ -184,3 +187,5 @@ async def privacy():
 async def shutdown_event():
     """Clean up the HTTP client session when the server stops."""
     await http_client.aclose()
+    
+    
