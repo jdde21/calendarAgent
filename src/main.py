@@ -99,7 +99,7 @@ async def handle_update(update: dict):
         fileID = document["file_id"]
         data = await download_file(fileID)
         text = data.decode("utf-8")
-        first_lines = "\n".join(text.splitlines()[:5])
+        
     else:
         user_text = update["message"]["text"]
         chat_id = update["message"]["chat"]["id"]

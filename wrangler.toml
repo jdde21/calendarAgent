@@ -18,3 +18,7 @@ max_retries = 0
 
 [triggers]
 crons = ["0 0,9 * * *"]
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "docs-index"
