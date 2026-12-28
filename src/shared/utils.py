@@ -139,12 +139,26 @@ class _Chat:
     def __init__(self, client):
         self.completions = _Completions(client)
 
+class _Embeddings:
+    def __init__(self, client):
+        self._client = client
 
+    async def create(self, **kwargs):
+        r = await self._client._http.post(
+            f"{BASE_URL}/embeddings",
+            headers={"Authorization": f"Bearer {self._client._api_key}"},
+            json=_unwrap(kwargs),
+        )
+        if r.status_code >= 400:
+            raise RuntimeError(f"Gemini API error {r.status_code}: {r.text[:500]}")
+        return _wrap(r.json())
+    
 class GeminiClient:
     def __init__(self, api_key: str):
         self._api_key = api_key
         self._http = httpx.AsyncClient(timeout=60.0)
         self.chat = _Chat(self)
+        self.embeddings = _Embeddings(self)
 
 
 def get_client(api_key: str) -> GeminiClient:

@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from fastapi import FastAPI, Request, HTTPException, Header, status, BackgroundTasks
 from chatbot_gemini import chatbot
 from workers import env
-from shared.utils import gcall, get_access_token
+from shared.utils import gcall, get_access_token, get_client
 import json
 from fastapi.responses import HTMLResponse
 
