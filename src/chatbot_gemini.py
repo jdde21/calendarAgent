@@ -3,6 +3,7 @@ from google.genai import types
 from workers import env
 from shared.utils import get_client
 from personalAgent.main import personal_chatbot
+from memoryAgent.main import memory_chatbot
 import json
 
 GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
@@ -28,6 +29,33 @@ tools = [
                             "sending an email, checking to-dos, checking what's on "
                             "the calendar, and adding events to the calendar "
                             "(e.g. 'add a dentist appointment tomorrow')."
+                        ),
+                    }
+                },
+                "required": ["task"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "memory_chatbot",
+            "description": (
+                "A chatbot that answers questions using the documents the user has "
+                "uploaded: looking up information in files, summarizing what they "
+                "say about a topic, and recalling details from them."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "task": {
+                        "type": "string",
+                        "description": (
+                            "The specific task within the prompt that is appropriate "
+                            "for memory_chatbot. This includes anything that needs "
+                            "information from the user's uploaded documents (e.g. "
+                            "'what skills are listed in resume.pdf?'). Include the "
+                            "filename if the user mentions one."
                         ),
                     }
                 },
@@ -94,6 +122,8 @@ async def chatbot(prompt):
             print(name)
             if name == "personal_chatbot":
                 result = await personal_chatbot(**args)
+            elif name == "memory_chatbot":
+                result = await memory_chatbot(**args)
             else:
                 result = f"Unknown tool: {tc.function.name}"
 

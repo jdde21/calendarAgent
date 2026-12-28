@@ -2,6 +2,7 @@ from workers import env
 from shared.utils import get_client
 import json
 from dataclasses import dataclass, field
+from retrieve_tool import retrieve
 
 GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
 
@@ -10,6 +11,35 @@ GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
 class BotReply:
     text: str
     confirmations: list[dict] = field(default_factory=list)
+
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "retrieve",
+            "description": """Searches the documents the user has uploaded and returns the
+                        most relevant passages as a single string. Use this when the
+                        user asks about the contents of their files. Returns an empty
+                        string if nothing is found""",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "description": "What to search for in the documents",
+                    },
+                    "filename": {
+                        "type": "string",
+                        "description": """Exact name of the file to search, including the
+                                    extension. Omit to search all files""",
+                    },
+                },
+                "required": ["question"],
+            },
+        },
+    },
+]
 
 
 async def memory_chatbot(task):
@@ -30,6 +60,7 @@ async def memory_chatbot(task):
         },
         {"role": "user", "content": task},
     ]
+    
     while True:
         response = await client.chat.completions.create(
             model="gemini-3.1-flash-lite",
@@ -45,8 +76,8 @@ async def memory_chatbot(task):
             args = json.loads(tc.function.arguments)
             name = tc.function.name
             print("in memory chatbot ", name)
-            if name == "classroom":
-                result = await classroom()
+            if name == "retrieve":
+                result = await retrieve(**args)
 
             messages.append(
                 {
