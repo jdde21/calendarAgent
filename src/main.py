@@ -102,7 +102,8 @@ async def handle_update(update: dict):
         GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
         client = get_client(GOOGLE_API_KEY)
         await embed(client, texts)
-        print(await ingest(client, fileName, texts))
+        await ingest(client, fileName, texts)
+        await send_telegram_message(chat_id, "Document has been saved into the memory")
 
     else:
         user_text = update["message"]["text"]

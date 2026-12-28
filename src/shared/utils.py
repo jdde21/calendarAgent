@@ -206,7 +206,9 @@ async def ingest(client, filename, text):
         ]))
     return len(chunks)
 
-async def retrieve(client, question, filename=None):
+async def retrieve(question, filename=None):
+    GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
+    client = get_client(GOOGLE_API_KEY)
     [vector] = await embed(client, [question])
 
     options = {"topK": 5, "returnMetadata": "all"}
@@ -214,4 +216,8 @@ async def retrieve(client, question, filename=None):
         options["namespace"] = to_namespace(filename)
 
     res = await env.VECTORIZE.query(js(vector), js(options))
-    return [m["metadata"]["text"] for m in res.to_py()["matches"]]
+    context = ""
+    for match in res.to_py()["matches"]:
+        context += match["metadata"]["text"] + "\n\n---\n\n"
+
+    return context
