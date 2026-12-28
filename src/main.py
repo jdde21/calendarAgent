@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from fastapi import FastAPI, Request, HTTPException, Header, status, BackgroundTasks
 from chatbot_gemini import chatbot
 from workers import env
-from shared.utils import gcall, get_access_token, get_client
+from shared.utils import gcall, get_access_token, get_client, embed, ingest, retrieve
 import json
 from fastapi.responses import HTMLResponse
 
@@ -96,10 +96,14 @@ async def handle_update(update: dict):
         
         await send_telegram_message(chat_id, reply)
     elif document:
-        fileID = document["file_id"]
+        fileID, fileName = document["file_id"], document["file_name"]
         data = await download_file(fileID)
-        text = data.decode("utf-8")
-        
+        texts = data.decode("utf-8")
+        GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
+        client = get_client(GOOGLE_API_KEY)
+        await embed(client, texts)
+        print(await ingest(client, fileName, texts))
+
     else:
         user_text = update["message"]["text"]
         chat_id = update["message"]["chat"]["id"]

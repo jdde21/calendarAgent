@@ -3,7 +3,8 @@ from urllib.parse import urlencode
 import base64
 from js import fetch, Object
 from pyodide.ffi import to_js
-
+import hashlib
+from workers import env
 
 async def get_access_token(token_info: dict) -> str:
     resp = await fetch(
@@ -169,9 +170,6 @@ def get_client(api_key: str) -> GeminiClient:
 the following functions are for RAG
 """
 
-from js import Object
-from pyodide.ffi import to_js
-
 def js(x):
     return to_js(x, dict_converter=Object.fromEntries)
 
@@ -184,26 +182,36 @@ async def embed(client, texts):
 def chunk(text, size=1200, overlap=200):
     return [text[i:i + size] for i in range(0, len(text), size - overlap)]
 
-async def ingest(env, client, chat_id, file_uid, text):
-    prefix = f"{chat_id}:{file_uid}"
-    found = await env.VECTORIZE.getByIds(js([f"{prefix}:0"]))
-    if found.length:  # already embedded
-        return
+def to_namespace(filename):
+    # Vectorize namespaces are limited to 64 bytes
+    if len(filename.encode()) <= 64:
+        return filename
+    return hashlib.sha256(filename.encode()).hexdigest()
+
+async def ingest(client, filename, text):
+    if not text.strip():
+        return 0
+    namespace = to_namespace(filename)
+    prefix = hashlib.sha256(namespace.encode()).hexdigest()[:32]
 
     chunks = chunk(text)
-    # go backwards so chunk 0, the "done" marker, is saved last
-    for start in reversed(range(0, len(chunks), 50)):
+    for start in range(0, len(chunks), 50):
         batch = chunks[start:start + 50]
         vectors = await embed(client, batch)
         await env.VECTORIZE.upsert(js([
             {"id": f"{prefix}:{start + i}", "values": v,
-             "namespace": str(chat_id), "metadata": {"text": t}}
+             "namespace": namespace,
+             "metadata": {"text": t, "filename": filename}}
             for i, (t, v) in enumerate(zip(batch, vectors))
         ]))
+    return len(chunks)
 
-async def retrieve(env, client, chat_id, question):
+async def retrieve(client, question, filename=None):
     [vector] = await embed(client, [question])
-    res = await env.VECTORIZE.query(js(vector), js(
-        {"topK": 5, "namespace": str(chat_id), "returnMetadata": "all"}
-    ))
+
+    options = {"topK": 5, "returnMetadata": "all"}
+    if filename:  # without a filename, search all files
+        options["namespace"] = to_namespace(filename)
+
+    res = await env.VECTORIZE.query(js(vector), js(options))
     return [m["metadata"]["text"] for m in res.to_py()["matches"]]
