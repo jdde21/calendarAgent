@@ -12,8 +12,13 @@ async def retrieve(question, filename=None):
         options["namespace"] = to_namespace(filename)
 
     res = await env.VECTORIZE.query(js(vector), js(options))
+    if hasattr(res, "to_py"):
+        res = res.to_py()
+
+    print(type(res), res)  # temporary, to check the shape
+
     context = ""
-    for match in res.to_py()["matches"]:
+    for match in res["matches"]:
         context += match["metadata"]["text"] + "\n\n---\n\n"
 
     return context

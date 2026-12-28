@@ -2,7 +2,7 @@ from workers import env
 from shared.utils import get_client
 import json
 from dataclasses import dataclass, field
-from retrieve_tool import retrieve
+from memoryAgent.retrieve_tool import retrieve
 
 GOOGLE_API_KEY = getattr(env, "GOOGLE_API_KEY", None)
 
