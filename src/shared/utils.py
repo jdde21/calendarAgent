@@ -149,3 +149,47 @@ class GeminiClient:
 
 def get_client(api_key: str) -> GeminiClient:
     return GeminiClient(api_key)
+
+
+"""
+the following functions are for RAG
+"""
+
+from js import Object
+from pyodide.ffi import to_js
+
+def js(x):
+    return to_js(x, dict_converter=Object.fromEntries)
+
+async def embed(client, texts):
+    res = await client.embeddings.create(
+        model="gemini-embedding-2", input=texts, dimensions=768
+    )
+    return [d.embedding for d in res.data]
+
+def chunk(text, size=1200, overlap=200):
+    return [text[i:i + size] for i in range(0, len(text), size - overlap)]
+
+async def ingest(env, client, chat_id, file_uid, text):
+    prefix = f"{chat_id}:{file_uid}"
+    found = await env.VECTORIZE.getByIds(js([f"{prefix}:0"]))
+    if found.length:  # already embedded
+        return
+
+    chunks = chunk(text)
+    # go backwards so chunk 0, the "done" marker, is saved last
+    for start in reversed(range(0, len(chunks), 50)):
+        batch = chunks[start:start + 50]
+        vectors = await embed(client, batch)
+        await env.VECTORIZE.upsert(js([
+            {"id": f"{prefix}:{start + i}", "values": v,
+             "namespace": str(chat_id), "metadata": {"text": t}}
+            for i, (t, v) in enumerate(zip(batch, vectors))
+        ]))
+
+async def retrieve(env, client, chat_id, question):
+    [vector] = await embed(client, [question])
+    res = await env.VECTORIZE.query(js(vector), js(
+        {"topK": 5, "namespace": str(chat_id), "returnMetadata": "all"}
+    ))
+    return [m["metadata"]["text"] for m in res.to_py()["matches"]]
