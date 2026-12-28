@@ -1,14 +1,15 @@
 # calendarAgent
 
-A personal AI assistant you talk to through Telegram. Ask it what's on your calendar, what's due in Google Classroom, or tell it to send an email, and it calls the right Google API and replies in chat.
+A personal AI assistant you talk to through Telegram. Ask it what's on your calendar, what's due in Google Classroom, tell it to send an email, or ask about the documents you've sent it, and it replies in chat.
 
 It's a backend server running on a Cloudflare Worker, connected to a Telegram bot through a webhook. An orchestrator agent powered by Gemini decides what you're asking for and hands the work to a subagent.
 
 ## Features
 
-- **Google Calendar**: check upcoming events and what's on your schedule
+- **Google Calendar**: check upcoming events and create new ones
 - **Google Classroom**: list your to-dos and coursework
 - **Gmail**: read and send emails
+- **Document memory**: send the bot a document, then ask questions about it (RAG)
 - **Natural language**: no commands to memorize, just chat with the bot
 - **Multi-agent design**: one orchestrator routes requests to specialized subagents
 
@@ -16,23 +17,28 @@ It's a backend server running on a Cloudflare Worker, connected to a Telegram bo
 
 ```
 Telegram  ──►  Webhook (FastAPI on Cloudflare Worker)
-                         │
-                         ▼
-               Orchestrator agent (Gemini)
-                         │
-                         ▼
-              Subagent: personal bot
-                         │
-        ┌────────────────┼────────────────┐
-        ▼                ▼                ▼
-  Google Calendar   Google Classroom     Gmail
+                              │
+                              ▼
+                       Cloudflare Queue
+                              │
+                              ▼
+                  Orchestrator agent (Gemini)
+                              │
+              ┌───────────────┴───────────────┐
+              ▼                               ▼
+         Personal bot                    Memory agent
+              │                               │
+     ┌────────┼─────────┐                     ▼
+     ▼        ▼         ▼            Cloudflare Vectorize
+ Calendar Classroom   Gmail
 ```
 
-1. You send a message to the Telegram bot.
+1. You send a message or document to the Telegram bot.
 2. Telegram forwards it to the FastAPI webhook running on a Cloudflare Worker.
-3. The orchestrator agent reads the message and decides which subagent should handle it.
-4. The subagent uses tool calling to hit the Google Calendar, Classroom, or Gmail API.
-5. The result is sent back to you on Telegram.
+3. The webhook puts it on a queue, and the queue consumer processes it.
+4. The orchestrator agent decides which subagent should handle a request.
+5. The subagent calls its tools: Google APIs for the personal bot, or document search for the memory agent.
+6. The result is sent back to you on Telegram.
 
 ### Agents
 
@@ -40,14 +46,22 @@ Telegram  ──►  Webhook (FastAPI on Cloudflare Worker)
 |-------|------|
 | Orchestrator | Interprets the request and routes it to the right subagent |
 | Personal bot | Handles calendar, Classroom, and email tasks through tool calls |
+| Memory agent | Answers questions using the documents you've sent |
 
 More subagents can be added later by registering them with the orchestrator.
+
+### Document memory
+
+- **Saving**: the document's text is split into chunks, embedded with Gemini, and stored in Vectorize.
+- **Asking**: your question is embedded, the most similar chunks are retrieved, and Gemini answers using them.
 
 ## Tech stack
 
 - **Python** with **FastAPI**
 - **Cloudflare Workers** for hosting
-- **Gemini API** as the LLM
+- **Cloudflare Queues** for background processing
+- **Cloudflare Vectorize** as the vector store
+- **Gemini API** for the LLM and embeddings
 - **Telegram Bot API** (webhook)
 - **Google APIs**: Calendar, Classroom, Gmail
 - **uv** for dependency management
@@ -66,6 +80,12 @@ More subagents can be added later by registering them with the orchestrator.
 <tr>
 <td><img src="screenshots/telegramBotPreview1.jpeg" width="300" height="600" alt="Send email result"/></td>
 <td><img src="screenshots/calendarEventsProof.png" width="300" height="600" alt="Calendar events result"/></td>
+</tr>
+<tr>
+<th colspan="2">Memory Agent</th>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="screenshots/leetcodeMemory.png" width="300" height="600" alt="Memory agent answering a LeetCode question"/></td>
 </tr>
 </table>
 
